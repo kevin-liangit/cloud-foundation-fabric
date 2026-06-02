@@ -85,7 +85,14 @@ variable "boot_disk" {
   nullable = false
   validation {
     condition = (
+      var.boot_disk.use_independent_disk != null ||
       var.boot_disk.initialize_params == null ||
+      (
+        var.boot_disk.initialize_params == null ? false : (
+          var.boot_disk.initialize_params.size == 10 &&
+          var.boot_disk.initialize_params.type == "pd-balanced"
+        )
+      ) ||
       (
         var.boot_disk.source.attach == null &&
         var.boot_disk.source.snapshot == null &&
